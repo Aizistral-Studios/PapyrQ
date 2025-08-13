@@ -49,27 +49,29 @@ public class QREncoder {
 			throw new IOException("Cannot save to " + output + " as it already exists!");
 
 		List<DataBlock> blocks = processFile(input, encryptionKey);
-		System.out.println("Loaded " + blocks.size() + " data blocks.");
+		Main.LOGGER.log("Loaded " + blocks.size() + " data blocks.");
 
 		List<List<DataBlock>> parts = Lists.partition(blocks, 6);
-		System.out.println("Partitioned into " + parts.size() + " pages.");
+		Main.LOGGER.log("Partitioned into " + parts.size() + " pages.");
 
 		List<BufferedImage> pages = new ArrayList<>();
 
 		for (int i = 0; i < parts.size(); i++) {
+			Main.LOGGER.log("Generating page #: " + (i + 1));
 			List<DataBlock> part = parts.get(i);
 			int startIndex = i * 6;
 
 			BufferedImage image = makeImage(part, startIndex, blocks.size());
 			image = image.getSubimage(0, 0, image.getWidth() - 5, image.getHeight());
 			pages.add(image);
+			Main.LOGGER.log("Page generated successfully.");
 		}
 
 		writeAsPDF(output, pages);
 	}
 
 	private static List<DataBlock> processFile(Path file, String encryptionKey) throws IOException {
-		System.out.println("Parsing file: " + file);
+		Main.LOGGER.log("Parsing file: " + file);
 
 		byte[] bytes = Files.readAllBytes(file);
 		int size = bytes.length;
@@ -89,7 +91,7 @@ public class QREncoder {
 				bytes[4], bytes[5], bytes[6], bytes[7]
 				) * 13L ^ 447300174271L;
 
-		System.out.println("Padding RNG seed: " + rngSeed);
+		Main.LOGGER.log("Padding RNG seed: " + rngSeed);
 
 		bytes = Bytes.concat(BitUtils.intToByteArray(size), bytes);
 
@@ -123,15 +125,13 @@ public class QREncoder {
 			blocks.add(block);
 		}
 
-		System.out.println("Parsing successful.");
+		Main.LOGGER.log("Parsing successful.");
 		return blocks.build();
 	}
 
 	private static BufferedImage makeImage(List<DataBlock> blocks, int startIndex, int totalBlocks) {
 		if (blocks.size() > 6)
 			throw new IllegalArgumentException("Too many blocks: " + blocks.size());
-
-		System.out.println("Generating QR page...");
 
 		BufferedImage image = new BufferedImage(SIZE_X, SIZE_Y, BufferedImage.TYPE_INT_RGB);
 		Graphics2D graphics = image.createGraphics();
@@ -179,8 +179,6 @@ public class QREncoder {
 			graphics.drawString("INDEX: " + (1 + startIndex + i) + "/" + totalBlocks, point.x + 50, point.y + 40 + 274 + 40);
 		}
 
-		System.out.println("QR page generated successfully.");
-
 		return image;
 	}
 
@@ -226,7 +224,7 @@ public class QREncoder {
 
 			if (!Files.exists(file)) {
 				doc.save(file.toFile());
-				System.out.println("Encoded QR PDF file saved successfully.");
+				Main.LOGGER.log("Encoded QR PDF file saved successfully.");
 			}
 		}
 	}
