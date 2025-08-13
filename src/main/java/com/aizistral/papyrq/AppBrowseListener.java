@@ -1,4 +1,4 @@
-package com.aizistral.qrbackup;
+package com.aizistral.papyrq;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -68,9 +68,9 @@ public class AppBrowseListener implements ActionListener {
 		int returnState;
 
 		if (this.type == Type.ENCODE_INPUT || this.type == Type.DECODE_INPUT) {
-			returnState = this.fileChooser.showOpenDialog(this.parent.frmQrBackup);
+			returnState = this.fileChooser.showOpenDialog(this.parent.frmPapyrQ);
 		} else if (this.type == Type.ENCODE_OUTPUT || this.type == Type.DECODE_OUTPUT) {
-			returnState = this.fileChooser.showSaveDialog(this.parent.frmQrBackup);
+			returnState = this.fileChooser.showSaveDialog(this.parent.frmPapyrQ);
 		} else
 			return;
 

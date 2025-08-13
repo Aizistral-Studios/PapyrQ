@@ -1,4 +1,4 @@
-package com.aizistral.qrbackup;
+package com.aizistral.papyrq;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;

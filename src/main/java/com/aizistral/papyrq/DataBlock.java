@@ -1,4 +1,4 @@
-package com.aizistral.qrbackup;
+package com.aizistral.papyrq;
 
 import io.nayuki.qrcodegen.QrCode;
 import lombok.Value;

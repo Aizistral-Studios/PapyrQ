@@ -1,4 +1,4 @@
-package com.aizistral.qrbackup;
+package com.aizistral.papyrq;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;

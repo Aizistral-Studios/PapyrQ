@@ -1,6 +1,6 @@
-package com.aizistral.qrbackup;
+package com.aizistral.papyrq;
 
-import static com.aizistral.qrbackup.Main.*;
+import static com.aizistral.papyrq.Main.*;
 
 import java.io.BufferedReader;
 import java.io.IOException;

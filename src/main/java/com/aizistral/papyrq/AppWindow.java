@@ -1,6 +1,6 @@
-package com.aizistral.qrbackup;
+package com.aizistral.papyrq;
 
-import static com.aizistral.qrbackup.Main.*;
+import static com.aizistral.papyrq.Main.*;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -21,10 +21,10 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-import com.aizistral.qrbackup.AppBrowseListener.Type;
+import com.aizistral.papyrq.AppBrowseListener.Type;
 
 public class AppWindow {
-	JFrame frmQrBackup;
+	JFrame frmPapyrQ;
 	JTextField encodeInputField;
 	JTextField encodeOutputField;
 	JTextField encodeEncryptionKeyField;
@@ -45,19 +45,19 @@ public class AppWindow {
 	 * Initialize the contents of the frame.
 	 */
 	private void initialize() {
-		this.frmQrBackup = new JFrame();
-		this.frmQrBackup.setTitle("QR Backup");
-		this.frmQrBackup.getContentPane().setFont(new Font("Segoe UI", Font.PLAIN, 12));
-		this.frmQrBackup.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-		this.frmQrBackup.setResizable(true);
-		this.frmQrBackup.setLocation(100, 100);
-		this.frmQrBackup.setMinimumSize(new Dimension(500, 265));
-		this.frmQrBackup.setSize(630, 265);
-		this.frmQrBackup.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		this.frmQrBackup.getContentPane().setLayout(new BorderLayout(0, 0));
+		this.frmPapyrQ = new JFrame();
+		this.frmPapyrQ.setTitle("PapyrQ");
+		this.frmPapyrQ.getContentPane().setFont(new Font("Segoe UI", Font.PLAIN, 12));
+		this.frmPapyrQ.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+		this.frmPapyrQ.setResizable(true);
+		this.frmPapyrQ.setLocation(100, 100);
+		this.frmPapyrQ.setMinimumSize(new Dimension(500, 265));
+		this.frmPapyrQ.setSize(630, 265);
+		this.frmPapyrQ.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		this.frmPapyrQ.getContentPane().setLayout(new BorderLayout(0, 0));
 
 		JPanel mainPanel = new JPanel();
-		this.frmQrBackup.getContentPane().add(mainPanel, BorderLayout.CENTER);
+		this.frmPapyrQ.getContentPane().add(mainPanel, BorderLayout.CENTER);
 		mainPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		mainPanel.setLayout(new BorderLayout(0, 0));
 
@@ -271,11 +271,11 @@ public class AppWindow {
 	}
 
 	public void makeVisible() {
-		this.frmQrBackup.setVisible(true);
+		this.frmPapyrQ.setVisible(true);
 	}
 
 	void showSuccess(String message) {
-		JOptionPane.showMessageDialog(this.frmQrBackup, message, "Operation Successful", JOptionPane.INFORMATION_MESSAGE);
+		JOptionPane.showMessageDialog(this.frmPapyrQ, message, "Operation Successful", JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	void showException(String message, Exception exception) {
@@ -291,6 +291,7 @@ public class AppWindow {
 			}
 		}
 
-		JOptionPane.showMessageDialog(this.frmQrBackup, message, "Encountered Exception", JOptionPane.ERROR_MESSAGE);
+		JOptionPane.showMessageDialog(this.frmPapyrQ, message, "Encountered Exception", JOptionPane.ERROR_MESSAGE);
 	}
+
 }
