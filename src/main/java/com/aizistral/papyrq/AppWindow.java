@@ -45,6 +45,8 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
 import com.aizistral.papyrq.AppBrowseListener.Type;
+import com.aizistral.papyrq.QRDecoder.DecoderMode;
+
 import javax.swing.JCheckBox;
 
 public class AppWindow {
@@ -193,6 +195,10 @@ public class AppWindow {
 		JPanel decryptPanel = new JPanel();
 		tabbedPane.addTab("Decode", null, decryptPanel, null);
 
+		JCheckBox imageGroupModeCheckbox = new JCheckBox("Parse Image Group Mode");
+		imageGroupModeCheckbox.setSelected(true);
+		imageGroupModeCheckbox.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
 		JButton ballButton_1 = new JButton("Decode!");
 		ballButton_1.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		ballButton_1.addActionListener(event -> {
@@ -200,8 +206,15 @@ public class AppWindow {
 				Path input = Paths.get(this.decodeInputField.getText());
 				Path output = Paths.get(this.decodeOutputField.getText());
 				String encryptionKey = this.decodeEncryptionKeyField.getText();
+				DecoderMode mode;
 
-				QRDecoder.decode(input, output, encryptionKey);
+				if (imageGroupModeCheckbox.isSelected()) {
+					mode = DecoderMode.IMAGES;
+				} else {
+					mode = DecoderMode.JSON;
+				}
+
+				QRDecoder.decode(input, output, encryptionKey, mode);
 				this.showSuccess("Successfully saved decoded file to: " + output);
 			} catch (Exception ex) {
 				ex.printStackTrace();
@@ -241,10 +254,6 @@ public class AppWindow {
 		this.decodeEncryptionKeyField.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		this.decodeEncryptionKeyField.setColumns(10);
 		this.decodeEncryptionKeyField.setEnabled(true);
-
-		JCheckBox imageGroupModeCheckbox = new JCheckBox("Parse Image Group Mode");
-		imageGroupModeCheckbox.setSelected(true);
-		imageGroupModeCheckbox.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 
 		GroupLayout gl_decryptPanel = new GroupLayout(decryptPanel);
 		gl_decryptPanel.setHorizontalGroup(

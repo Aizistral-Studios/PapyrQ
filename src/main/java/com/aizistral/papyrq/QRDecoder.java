@@ -25,6 +25,7 @@ package com.aizistral.papyrq;
 
 import static com.aizistral.papyrq.Main.*;
 
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -34,15 +35,30 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import javax.imageio.ImageIO;
 
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.primitives.Bytes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
+import com.google.zxing.NotFoundException;
+import com.google.zxing.Result;
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
+import com.google.zxing.common.HybridBinarizer;
+import com.google.zxing.multi.qrcode.QRCodeMultiReader;
 
 import lombok.NonNull;
 import lombok.Value;
@@ -50,14 +66,37 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class QRDecoder {
+	private static final List<String> SUPPORTED_IMAGE_EXTENSIONS = ImmutableList.of(
+			".jpg", ".jpeg", ".png", ".gif", ".webp"
+			);
 
-	public void decode(@NonNull Path input, @NonNull Path output, String encryptionKey) throws IOException {
-		if (!Files.isRegularFile(input))
-			throw new IOException("Input file doesn't exist: " + input);
-		else if (Files.exists(output))
+	public void decode(
+			@NonNull Path input,
+			@NonNull Path output,
+			@Nullable String encryptionKey,
+			@NonNull DecoderMode mode
+			) throws IOException {
+		LOGGER.log("Trying to decode QR codes from %s in mode: %s", input, mode);
+
+		switch (mode) {
+		case JSON:
+			decode(loadJsonStringArray(input), output, encryptionKey);
+			return;
+		case IMAGES:
+			decode(loadImageGroup(input), output, encryptionKey);
+			return;
+		default:
+			throw new UnsupportedOperationException("Unsupported mode: " + mode);
+		}
+	}
+
+	private void decode(
+			@NonNull List<String> strings,
+			@NonNull Path output,
+			@Nullable String encryptionKey
+			) throws IOException {
+		if (Files.exists(output))
 			throw new IOException("Output file already exists: " + output);
-
-		List<String> strings = loadStringArray(input);
 
 		int size = -1;
 		int tailBytes = -1;
@@ -156,7 +195,68 @@ public class QRDecoder {
 		LOGGER.log("File deposited.");
 	}
 
-	private List<String> loadStringArray(Path input) throws IOException {
+	private List<String> loadImageGroup(@NonNull Path input) throws IOException {
+		if (!Files.isDirectory(input))
+			throw new IOException("Input folder doesn't exist: " + input);
+
+		List<Path> images = Files.list(input)
+				.filter(Files::isRegularFile)
+				.filter(path -> {
+					return FilenameUtils.isExtension(path.getFileName().toString(), SUPPORTED_IMAGE_EXTENSIONS);
+				})
+				.collect(Collectors.toList());
+
+		LOGGER.log("Detected following images: " + images);
+
+		List<String> parsedStrings = new ArrayList<>();
+
+		for (Path imagePath : images) {
+			BufferedImage image = ImageIO.read(imagePath.toFile());
+
+			if (image == null)
+				throw new IOException("Cannot process format of image: " + imagePath);
+
+			BufferedImageLuminanceSource source = new BufferedImageLuminanceSource(image);
+			BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
+
+			Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
+			hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
+
+			QRCodeMultiReader reader = new QRCodeMultiReader();
+			Result[] results;
+
+			try {
+				results = reader.decodeMultiple(bitmap, hints);
+			} catch (NotFoundException ex) {
+				throw new IOException("Failed to find QR codes in: " + imagePath, ex);
+			}
+
+			if (results.length != 6)
+				throw new IOException(String.format("Invalid number of QR codes in '%s': expected 6, got %s.",
+						imagePath, results.length));
+
+			LOGGER.log("Found %s QR codes in '%s'.", results.length, imagePath);
+
+			for (int i = 0; i < results.length; i++) {
+				Result result = results[i];
+				String resultText = result.getText();
+
+				if (StringUtils.isBlank(resultText))
+					throw new IOException(String.format("Invalid text recovered from result %s in image '%s': '%s'",
+							String.valueOf(i), imagePath, resultText));
+
+				parsedStrings.add(resultText);
+			}
+		}
+
+		assert parsedStrings.size() == 6;
+		return parsedStrings;
+	}
+
+	private List<String> loadJsonStringArray(@NonNull Path input) throws IOException {
+		if (!Files.isRegularFile(input))
+			throw new IOException("Input file doesn't exist: " + input);
+
 		Gson gson = new GsonBuilder().create();
 
 		try (BufferedReader reader = Files.newBufferedReader(input, StandardCharsets.UTF_8)) {
@@ -170,8 +270,13 @@ public class QRDecoder {
 	@Value(staticConstructor = "of")
 	private class ParsedChunk {
 		private int index;
-		private byte[] contentBytes;
-		private String hashMD5;
+		private @NonNull byte[] contentBytes;
+		private @NonNull String hashMD5;
+	}
+
+	public static enum DecoderMode {
+		JSON,
+		IMAGES;
 	}
 
 }
