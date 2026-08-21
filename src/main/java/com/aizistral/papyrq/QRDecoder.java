@@ -43,6 +43,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
 import lombok.NonNull;
+import lombok.Value;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -56,15 +57,16 @@ public class QRDecoder {
 
 		List<String> strings = loadStringArray(input);
 
-		byte[] bytes = new byte[0];
 		int size = -1;
 		int tailBytes = -1;
+		ParsedChunk[] parsed = null;
 
 		for (int i = 0; i < strings.size(); i++) {
 			String seg = strings.get(i);
 			byte[] chunkBytes = Base64.getDecoder().decode(seg);
+			String chunkHashMD5 = DigestUtils.md5Hex(seg).toUpperCase();
 
-			LOGGER.log("MD5 of chunk " + (i + 1) + " is: " + DigestUtils.md5Hex(seg).toUpperCase());
+			LOGGER.log("MD5 of chunk " + (i + 1) + " is: " + chunkHashMD5);
 
 			if (i == 0) {
 				size = BitUtils.byteArrayToInt(BitUtils.firstNBytes(chunkBytes, 4));
@@ -72,9 +74,7 @@ public class QRDecoder {
 				tailBytes = (size + 4) % 1020;
 
 				int expectedChunks = (size + 1019) / 1020;
-
-				if (strings.size() != expectedChunks)
-					throw new IOException("Expected " + expectedChunks + " chunks, received: " + strings.size());
+				parsed = new ParsedChunk[expectedChunks];
 			}
 
 			short schema = BitUtils.bytesToShort(
@@ -100,7 +100,32 @@ public class QRDecoder {
 				chunkBytes = BitUtils.firstNBytes(chunkBytes, chunkBytes.length - 4);
 			}
 
-			bytes = Bytes.concat(bytes, chunkBytes);
+			assert parsed != null;
+
+			try {
+				if (parsed[chunkIndex] != null)
+					throw new IOException(String.format("Duplicate chunk detected; chunk %s wants to"
+							+ " occupy index %s, which is already occupied by chunk %s!",
+							chunkHashMD5, chunkIndex + 1, parsed[chunkIndex].getHashMD5()));
+
+
+				parsed[chunkIndex] = ParsedChunk.of(chunkBytes, chunkHashMD5);
+			} catch (ArrayIndexOutOfBoundsException ex) {
+				throw new IOException(String.format("Failed to place chunk %s due to invalid index: %s."
+						+ " Available array size: %s.", chunkHashMD5, chunkIndex + 1, parsed.length));
+			}
+		}
+
+		assert parsed != null;
+		byte[] bytes = new byte[0];
+
+		for (int i = 0; i < parsed.length; i++) {
+			ParsedChunk chunk = parsed[i];
+
+			if (chunk == null)
+				throw new IOException("Failed to locate chunk with index: " + (i + 1));
+
+			bytes = Bytes.concat(bytes, chunk.getContentBytes());
 		}
 
 		if (size < 0)
@@ -124,6 +149,12 @@ public class QRDecoder {
 		} catch (Exception ex) {
 			throw new IOException("Failed to parse JSON: " + input, ex);
 		}
+	}
+
+	@Value(staticConstructor = "of")
+	private class ParsedChunk {
+		private byte[] contentBytes;
+		private String hashMD5;
 	}
 
 }
