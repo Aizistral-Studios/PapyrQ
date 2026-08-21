@@ -94,13 +94,7 @@ public class QRDecoder {
 				expectedChunks = (size + 1019) / 1020;
 			}
 
-			if (i == strings.size() - 1) {
-				assert tailBytes >= 0;
-				chunkBytes = BitUtils.firstNBytes(chunkBytes, tailBytes);
-			} else {
-				chunkBytes = BitUtils.firstNBytes(chunkBytes, chunkBytes.length - 4);
-			}
-
+			chunkBytes = BitUtils.firstNBytes(chunkBytes, chunkBytes.length - 4);
 			parsedChunks.add(ParsedChunk.of(chunkIndex, chunkBytes, chunkHashMD5));
 		}
 
@@ -137,7 +131,14 @@ public class QRDecoder {
 			if (chunk == null) {
 				missingIDs.add(Integer.valueOf(i + 1));
 			} else if (missingIDs.isEmpty()) {
-				bytes = Bytes.concat(bytes, chunk.getContentBytes());
+				byte[] contentBytes = chunk.getContentBytes();
+
+				if (chunk.getIndex() == (expectedChunks - 1)) {
+					assert tailBytes >= 0;
+					contentBytes = BitUtils.firstNBytes(contentBytes, tailBytes);
+				}
+
+				bytes = Bytes.concat(bytes, contentBytes);
 			}
 		}
 
