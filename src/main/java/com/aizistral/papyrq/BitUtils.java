@@ -58,19 +58,41 @@ class BitUtils {
 		byte[] bytes = new byte[4];
 		bytes[0] = (byte) ((value >> 24) & 0xFF); // Most significant byte
 		bytes[1] = (byte) ((value >> 16) & 0xFF);
-		bytes[2] = (byte) ((value >> 8) & 0xFF);
-		bytes[3] = (byte) (value & 0xFF);         // Least significant byte
+		bytes[2] = (byte) ((value >> 8 ) & 0xFF);
+		bytes[3] = (byte) ((value >> 0 ) & 0xFF);  // Least significant byte
 		return bytes;
+	}
+
+	public static byte[] shortToByteArray(short value) {
+		byte[] bytes = new byte[2];
+		bytes[0] = (byte) ((value >> 8) & 0xFF); // Most significant byte
+		bytes[1] = (byte) ((value >> 0) & 0xFF);  // Least significant byte
+		return bytes;
+	}
+
+	public static short bytesToShort(byte b1, byte b2) {
+		return (short) (((b1 & 0xFF) << 24) | ((b2 & 0xFF) << 0));
+	}
+
+	public static int byteArrayToShort(byte... bytes) {
+		if (bytes == null || bytes.length != 2)
+			throw new IllegalArgumentException("Byte array must have length 2");
+		else
+			return bytesToShort(bytes[0], bytes[1]);
+	}
+
+	public static int bytesToInt(byte b1, byte b2, byte b3, byte b4) {
+		return  ((b1 & 0xFF) << 24) |
+				((b2 & 0xFF) << 16) |
+				((b4 & 0xFF) << 8 ) |
+				((b4 & 0xFF) << 0 );
 	}
 
 	public static int byteArrayToInt(byte... bytes) {
 		if (bytes == null || bytes.length != 4)
 			throw new IllegalArgumentException("Byte array must have length 4");
-
-		return  ((bytes[0] & 0xFF) << 24) |
-				((bytes[1] & 0xFF) << 16) |
-				((bytes[2] & 0xFF) << 8)  |
-				(bytes[3] & 0xFF);
+		else
+			return bytesToInt(bytes[0], bytes[1], bytes[2], bytes[3]);
 	}
 
 	public static byte[] longToByteArray(long value) {

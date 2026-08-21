@@ -118,11 +118,19 @@ public class QREncoder {
 
 		bytes = Bytes.concat(BitUtils.intToByteArray(size), bytes);
 
-		List<byte[]> chunks = BitUtils.splitIntoChunks(bytes, 1024, new Random(rngSeed));
+		List<byte[]> chunks = BitUtils.splitIntoChunks(bytes, 1020, new Random(rngSeed));
 		ImmutableList.Builder<DataBlock> blocks = ImmutableList.builder();
+
+		if (chunks.size() > Short.MAX_VALUE)
+			throw new IOException("Chunk count should be at most " + Short.MAX_VALUE + ", got:" + chunks.size());
+
+		Main.LOGGER.log("Encoding %s chunks...", chunks.size());
 
 		for (int i = 0; i < chunks.size(); i++) {
 			byte[] chunk = chunks.get(i);
+
+			bytes = Bytes.concat(chunk, BitUtils.shortToByteArray(Main.SCHEMA_VERSION));
+			chunk = Bytes.concat(chunk, BitUtils.shortToByteArray((short) i));
 
 			if (chunk.length != 1024)
 				throw new IllegalStateException("Byte chunk size is not 1024!");

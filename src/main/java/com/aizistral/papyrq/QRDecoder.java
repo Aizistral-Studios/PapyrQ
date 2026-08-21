@@ -69,16 +69,35 @@ public class QRDecoder {
 			if (i == 0) {
 				size = BitUtils.byteArrayToInt(BitUtils.firstNBytes(chunkBytes, 4));
 				chunkBytes = BitUtils.lastNBytes(chunkBytes, 1020);
-				tailBytes = (size + 4) % 1024;
+				tailBytes = (size + 4) % 1020;
 
-				int expectedChunks = (size + 1023) / 1024;
+				int expectedChunks = (size + 1019) / 1020;
 
 				if (strings.size() != expectedChunks)
 					throw new IOException("Expected " + expectedChunks + " chunks, received: " + strings.size());
 			}
 
+			short schema = BitUtils.bytesToShort(
+					chunkBytes[chunkBytes.length - 4],
+					chunkBytes[chunkBytes.length - 3]
+					);
+
+			if (schema != Main.SCHEMA_VERSION)
+				throw new IOException(String.format("Unsupported schema version: expected %s, found %s!",
+						Main.SCHEMA_VERSION, schema));
+
+			short chunkIndex = BitUtils.bytesToShort(
+					chunkBytes[chunkBytes.length - 2],
+					chunkBytes[chunkBytes.length - 1]
+					);
+
+			LOGGER.log("Index of chunk " + (i + 1) + " is: " + chunkIndex);
+
 			if (i == strings.size() - 1) {
+				assert tailBytes >= 0;
 				chunkBytes = BitUtils.firstNBytes(chunkBytes, tailBytes);
+			} else {
+				chunkBytes = BitUtils.firstNBytes(chunkBytes, chunkBytes.length - 4);
 			}
 
 			bytes = Bytes.concat(bytes, chunkBytes);
