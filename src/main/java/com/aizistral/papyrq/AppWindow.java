@@ -212,7 +212,7 @@ public class AppWindow {
 				if (this.imageModeCheckbox.isSelected()) {
 					mode = DecoderMode.IMAGES;
 				} else {
-					mode = DecoderMode.JSON;
+					mode = DecoderMode.TEXT;
 				}
 
 				QRDecoder.decode(input, output, encryptionKey, mode);

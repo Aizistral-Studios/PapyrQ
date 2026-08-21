@@ -68,7 +68,7 @@ public class AppBrowseListener implements ActionListener {
 
 				@Override
 				public boolean accept(File file) {
-					return Objects.equals(FilenameUtils.getExtension(file.getPath()).toLowerCase(), "pdf");
+					return FilenameUtils.isExtension(file.getName(), "pdf");
 				}
 			});
 		} else if (this.type == Type.DECODE_INPUT) {
@@ -92,12 +92,12 @@ public class AppBrowseListener implements ActionListener {
 				this.fileChooser.setFileFilter(new FileFilter() {
 					@Override
 					public String getDescription() {
-						return ".json file";
+						return ".txt file";
 					}
 
 					@Override
 					public boolean accept(File file) {
-						return Objects.equals(FilenameUtils.getExtension(file.getPath()).toLowerCase(), "json");
+						return FilenameUtils.isExtension(file.getName(), "txt");
 					}
 				});
 			}

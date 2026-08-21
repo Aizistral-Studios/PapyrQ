@@ -83,8 +83,8 @@ public class QRDecoder {
 		LOGGER.log("Trying to decode QR codes from %s in mode: %s", input, mode);
 
 		switch (mode) {
-		case JSON:
-			decode(loadJsonStringArray(input), output, encryptionKey);
+		case TEXT:
+			decode(loadTextStrings(input), output, encryptionKey);
 			return;
 		case IMAGES:
 			decode(loadImageGroup(input), output, encryptionKey);
@@ -257,17 +257,16 @@ public class QRDecoder {
 		return parsedStrings;
 	}
 
-	private List<String> loadJsonStringArray(@NonNull Path input) throws IOException {
+	private List<String> loadTextStrings(@NonNull Path input) throws IOException {
 		if (!Files.isRegularFile(input))
 			throw new IOException("Input file doesn't exist: " + input);
 
-		Gson gson = new GsonBuilder().create();
-
-		try (BufferedReader reader = Files.newBufferedReader(input, StandardCharsets.UTF_8)) {
-			List<String> stringList = gson.fromJson(reader, new TypeToken<List<String>>() {});
-			return stringList;
+		try {
+			return Files.lines(input)
+					.filter(StringUtils::isNotBlank)
+					.collect(Collectors.toList());
 		} catch (Exception ex) {
-			throw new IOException("Failed to parse JSON: " + input, ex);
+			throw new IOException("Failed to parse file: " + input, ex);
 		}
 	}
 
@@ -279,7 +278,7 @@ public class QRDecoder {
 	}
 
 	public static enum DecoderMode {
-		JSON,
+		TEXT,
 		IMAGES;
 	}
 
