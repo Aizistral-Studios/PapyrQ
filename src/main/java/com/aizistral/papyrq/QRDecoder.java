@@ -70,15 +70,6 @@ public class QRDecoder {
 
 			LOGGER.log("MD5 of chunk " + (i + 1) + " is: " + chunkHashMD5);
 
-			if (i == 0) {
-				size = BitUtils.byteArrayToInt(BitUtils.firstNBytes(chunkBytes, 4));
-				chunkBytes = BitUtils.lastNBytes(chunkBytes, 1020);
-				tailBytes = (size + 4) % 1020;
-
-				int expectedChunks = (size + 1019) / 1020;
-				parsed = new ParsedChunk[expectedChunks];
-			}
-
 			short schema = BitUtils.bytesToShort(
 					chunkBytes[chunkBytes.length - 4],
 					chunkBytes[chunkBytes.length - 3]
@@ -94,6 +85,15 @@ public class QRDecoder {
 					);
 
 			LOGGER.log("Index of chunk " + (i + 1) + " is: " + (chunkIndex + 1));
+
+			if (chunkIndex == 0) {
+				size = BitUtils.byteArrayToInt(BitUtils.firstNBytes(chunkBytes, 4));
+				chunkBytes = BitUtils.lastNBytes(chunkBytes, 1020);
+				tailBytes = (size + 4) % 1020;
+
+				int expectedChunks = (size + 1019) / 1020;
+				parsed = new ParsedChunk[expectedChunks];
+			}
 
 			if (i == strings.size() - 1) {
 				assert tailBytes >= 0;
