@@ -31,6 +31,8 @@ public class Main {
 	public static final StandardLogger LOGGER = new StandardLogger("PapyrQ");
 
 	public static void main(String[] args) throws Exception {
+		// TODO Consider creating a web app based on PapyrQ
+		
 		LOGGER.log("Installing WebLaF...");
 		WebLookAndFeel.install();
 		LOGGER.log("WebLaF installed.");
