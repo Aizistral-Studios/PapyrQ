@@ -31,6 +31,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 
@@ -119,16 +121,21 @@ public class QRDecoder {
 		assert parsed != null;
 		byte[] bytes = new byte[0];
 
+		List<Integer> missingIDs = new ArrayList<>();
+
 		for (int i = 0; i < parsed.length; i++) {
 			ParsedChunk chunk = parsed[i];
 
-			if (chunk == null)
-				throw new IOException("Failed to locate chunk with index: " + (i + 1));
-
-			bytes = Bytes.concat(bytes, chunk.getContentBytes());
+			if (chunk == null) {
+				missingIDs.add(Integer.valueOf(i + 1));
+			} else if (missingIDs.isEmpty()) {
+				bytes = Bytes.concat(bytes, chunk.getContentBytes());
+			}
 		}
 
-		if (size < 0)
+		if (!missingIDs.isEmpty())
+			throw new IOException("Failed to locate chunks with indexes: " + missingIDs);
+		else if (size < 0)
 			throw new IOException("Improper byte size of target: " + size);
 
 		if (StringUtils.isNotBlank(encryptionKey)) {
