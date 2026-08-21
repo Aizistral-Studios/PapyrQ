@@ -91,7 +91,7 @@ public class QRDecoder {
 					chunkBytes[chunkBytes.length - 1]
 					);
 
-			LOGGER.log("Index of chunk " + (i + 1) + " is: " + chunkIndex);
+			LOGGER.log("Index of chunk " + (i + 1) + " is: " + (chunkIndex + 1));
 
 			if (i == strings.size() - 1) {
 				assert tailBytes >= 0;
