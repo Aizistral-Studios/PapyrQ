@@ -75,8 +75,8 @@ public class AppWindow {
 		this.frmPapyrQ.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		this.frmPapyrQ.setResizable(true);
 		this.frmPapyrQ.setLocation(100, 100);
-		this.frmPapyrQ.setMinimumSize(new Dimension(500, 265));
-		this.frmPapyrQ.setSize(630, 265);
+		this.frmPapyrQ.setMinimumSize(new Dimension(500, 290));
+		this.frmPapyrQ.setSize(630, 290);
 		this.frmPapyrQ.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		this.frmPapyrQ.getContentPane().setLayout(new BorderLayout(0, 0));
 
