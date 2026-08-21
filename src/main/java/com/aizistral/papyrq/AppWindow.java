@@ -45,6 +45,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
 import com.aizistral.papyrq.AppBrowseListener.Type;
+import javax.swing.JCheckBox;
 
 public class AppWindow {
 	JFrame frmPapyrQ;
@@ -241,41 +242,50 @@ public class AppWindow {
 		this.decodeEncryptionKeyField.setColumns(10);
 		this.decodeEncryptionKeyField.setEnabled(true);
 
+		JCheckBox imageGroupModeCheckbox = new JCheckBox("Parse Image Group Mode");
+		imageGroupModeCheckbox.setSelected(true);
+		imageGroupModeCheckbox.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
 		GroupLayout gl_decryptPanel = new GroupLayout(decryptPanel);
 		gl_decryptPanel.setHorizontalGroup(
 				gl_decryptPanel.createParallelGroup(Alignment.TRAILING)
-				.addGap(0, 601, Short.MAX_VALUE)
 				.addGroup(gl_decryptPanel.createSequentialGroup()
 						.addContainerGap()
 						.addGroup(gl_decryptPanel.createParallelGroup(Alignment.TRAILING)
-								.addComponent(ballButton_1, Alignment.LEADING, GroupLayout.DEFAULT_SIZE, 585, Short.MAX_VALUE)
+								.addComponent(ballButton_1, GroupLayout.DEFAULT_SIZE, 602, Short.MAX_VALUE)
 								.addGroup(gl_decryptPanel.createSequentialGroup()
-										.addGroup(gl_decryptPanel.createParallelGroup(Alignment.LEADING, false)
-												.addComponent(encryptionLabel_1, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-												.addComponent(inputLabel_1, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-												.addComponent(outputLabel_1, GroupLayout.DEFAULT_SIZE, 103, Short.MAX_VALUE))
+										.addGroup(gl_decryptPanel.createParallelGroup(Alignment.TRAILING)
+												.addComponent(encryptionLabel_1, GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE)
+												.addComponent(outputLabel_1, GroupLayout.PREFERRED_SIZE, 120, GroupLayout.PREFERRED_SIZE))
 										.addGap(8)
 										.addGroup(gl_decryptPanel.createParallelGroup(Alignment.TRAILING)
-												.addGroup(gl_decryptPanel.createSequentialGroup()
-														.addComponent(this.decodeInputField, GroupLayout.DEFAULT_SIZE, 346, Short.MAX_VALUE)
-														.addPreferredGap(ComponentPlacement.UNRELATED)
-														.addComponent(decodeInputBrowseButton, GroupLayout.PREFERRED_SIZE, 120, GroupLayout.PREFERRED_SIZE))
 												.addGroup(gl_decryptPanel.createSequentialGroup()
 														.addComponent(this.decodeOutputField, GroupLayout.DEFAULT_SIZE, 346, Short.MAX_VALUE)
 														.addPreferredGap(ComponentPlacement.UNRELATED)
 														.addComponent(decodeOutputBrowseButton, GroupLayout.PREFERRED_SIZE, 120, GroupLayout.PREFERRED_SIZE))
-												.addComponent(this.decodeEncryptionKeyField, GroupLayout.DEFAULT_SIZE, 474, Short.MAX_VALUE))))
+												.addComponent(this.decodeEncryptionKeyField, GroupLayout.DEFAULT_SIZE, 474, Short.MAX_VALUE)))
+								.addGroup(gl_decryptPanel.createSequentialGroup()
+										.addGap(5)
+										.addComponent(inputLabel_1, GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE)
+										.addPreferredGap(ComponentPlacement.UNRELATED)
+										.addGroup(gl_decryptPanel.createParallelGroup(Alignment.TRAILING)
+												.addComponent(imageGroupModeCheckbox, GroupLayout.DEFAULT_SIZE, 479, Short.MAX_VALUE)
+												.addGroup(gl_decryptPanel.createSequentialGroup()
+														.addComponent(this.decodeInputField, GroupLayout.DEFAULT_SIZE, 351, Short.MAX_VALUE)
+														.addPreferredGap(ComponentPlacement.UNRELATED)
+														.addComponent(decodeInputBrowseButton, GroupLayout.PREFERRED_SIZE, 120, GroupLayout.PREFERRED_SIZE)))))
 						.addContainerGap())
 				);
 		gl_decryptPanel.setVerticalGroup(
 				gl_decryptPanel.createParallelGroup(Alignment.LEADING)
-				.addGap(0, 280, Short.MAX_VALUE)
 				.addGroup(gl_decryptPanel.createSequentialGroup()
 						.addContainerGap()
 						.addGroup(gl_decryptPanel.createParallelGroup(Alignment.BASELINE)
-								.addComponent(inputLabel_1, GroupLayout.PREFERRED_SIZE, 24, GroupLayout.PREFERRED_SIZE)
 								.addComponent(this.decodeInputField, GroupLayout.PREFERRED_SIZE, 30, GroupLayout.PREFERRED_SIZE)
-								.addComponent(decodeInputBrowseButton, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE))
+								.addComponent(decodeInputBrowseButton, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE)
+								.addComponent(inputLabel_1, GroupLayout.PREFERRED_SIZE, 24, GroupLayout.PREFERRED_SIZE))
+						.addPreferredGap(ComponentPlacement.UNRELATED)
+						.addComponent(imageGroupModeCheckbox)
 						.addPreferredGap(ComponentPlacement.UNRELATED)
 						.addGroup(gl_decryptPanel.createParallelGroup(Alignment.LEADING)
 								.addGroup(gl_decryptPanel.createParallelGroup(Alignment.BASELINE)
@@ -288,7 +298,7 @@ public class AppWindow {
 								.addComponent(encryptionLabel_1, GroupLayout.PREFERRED_SIZE, 27, GroupLayout.PREFERRED_SIZE))
 						.addPreferredGap(ComponentPlacement.UNRELATED)
 						.addComponent(ballButton_1, GroupLayout.PREFERRED_SIZE, 31, GroupLayout.PREFERRED_SIZE)
-						.addContainerGap(119, Short.MAX_VALUE))
+						.addContainerGap(96, Short.MAX_VALUE))
 				);
 		decryptPanel.setLayout(gl_decryptPanel);
 	}
@@ -316,5 +326,4 @@ public class AppWindow {
 
 		JOptionPane.showMessageDialog(this.frmPapyrQ, message, "Encountered Exception", JOptionPane.ERROR_MESSAGE);
 	}
-
 }
