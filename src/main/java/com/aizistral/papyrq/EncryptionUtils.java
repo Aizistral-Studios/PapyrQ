@@ -23,12 +23,16 @@
  *******************************************************************************/
 package com.aizistral.papyrq;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
+import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.commons.codec.digest.DigestUtils;
@@ -40,37 +44,73 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 class EncryptionUtils {
+	private static final int SALT_BYTES = 16;
+	private static final int IV_BYTES = 12;
+	private static final int GCM_TAG_BITS = 128;
+
+	private static final int PBKDF2_ITERATIONS = 150_000;
+	private static final int AES_KEY_BITS = 256;
+
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	@SneakyThrows
-	public byte[] encrypt(byte[] bytes, String password) {
-		SecretKey key = getEncryptionKey(password);
-
-		byte[] iv = new byte[12];
-		SecureRandom secureRandom = new SecureRandom();
-		secureRandom.nextBytes(iv);
+	public byte[] encrypt(byte[] payload, String password) {
+		byte[] salt = randomBytes(SALT_BYTES);
+		byte[] iv = randomBytes(IV_BYTES);
+		SecretKey key = getEncryptionKey(password, salt);
 
 		Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-		cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));
+		cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
 
-		return Bytes.concat(iv, cipher.doFinal(bytes));
+		ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+		output.write(salt);
+		output.write(iv);
+		output.write(cipher.doFinal(payload));
+
+		return output.toByteArray();
 	}
 
 	@SneakyThrows
 	public byte[] decrypt(byte[] bytes, String password) {
-		SecretKey key = getEncryptionKey(password);
+		ByteBuffer buffer = ByteBuffer.wrap(bytes);
 
-		byte[] iv = BitUtils.firstNBytes(bytes, 12);
-		byte[] encryptedContent = BitUtils.lastNBytes(bytes, bytes.length - iv.length);
+		byte[] salt = new byte[SALT_BYTES];
+		buffer.get(salt);
+
+		byte[] iv = new byte[IV_BYTES];
+		buffer.get(iv);
+
+		byte[] cipherBytes = new byte[buffer.remaining()];
+		buffer.get(cipherBytes);
+
+		SecretKey key = getEncryptionKey(password, salt);
 
 		Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-		cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv));
+		cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
 
-		return cipher.doFinal(encryptedContent);
+		return cipher.doFinal(cipherBytes);
 	}
 
-	private SecretKey getEncryptionKey(String password) {
-		byte[] keyBytes = DigestUtils.sha256(password);
+	@SneakyThrows
+	private SecretKey getEncryptionKey(String password, byte[] salt) {
+		PBEKeySpec spec = new PBEKeySpec(
+				password.toCharArray(),
+				salt,
+				PBKDF2_ITERATIONS,
+				AES_KEY_BITS
+				);
+
+		SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+		byte[] keyBytes = factory.generateSecret(spec).getEncoded();
+
 		return new SecretKeySpec(keyBytes, "AES");
+	}
+
+	private byte[] randomBytes(int length) {
+		byte[] bytes = new byte[length];
+		RANDOM.nextBytes(bytes);
+		return bytes;
 	}
 
 }
