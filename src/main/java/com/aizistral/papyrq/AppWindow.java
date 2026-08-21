@@ -57,6 +57,7 @@ public class AppWindow {
 	JTextField decodeInputField;
 	JTextField decodeOutputField;
 	JTextField decodeEncryptionKeyField;
+	JCheckBox imageModeCheckbox;
 
 	/**
 	 * Create the application.
@@ -195,9 +196,9 @@ public class AppWindow {
 		JPanel decryptPanel = new JPanel();
 		tabbedPane.addTab("Decode", null, decryptPanel, null);
 
-		JCheckBox imageGroupModeCheckbox = new JCheckBox("Parse Image Group Mode");
-		imageGroupModeCheckbox.setSelected(true);
-		imageGroupModeCheckbox.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+		this.imageModeCheckbox = new JCheckBox("Parse Image Group Mode");
+		this.imageModeCheckbox.setSelected(true);
+		this.imageModeCheckbox.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 
 		JButton ballButton_1 = new JButton("Decode!");
 		ballButton_1.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -208,7 +209,7 @@ public class AppWindow {
 				String encryptionKey = this.decodeEncryptionKeyField.getText();
 				DecoderMode mode;
 
-				if (imageGroupModeCheckbox.isSelected()) {
+				if (this.imageModeCheckbox.isSelected()) {
 					mode = DecoderMode.IMAGES;
 				} else {
 					mode = DecoderMode.JSON;
@@ -278,7 +279,7 @@ public class AppWindow {
 										.addComponent(inputLabel_1, GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE)
 										.addPreferredGap(ComponentPlacement.UNRELATED)
 										.addGroup(gl_decryptPanel.createParallelGroup(Alignment.TRAILING)
-												.addComponent(imageGroupModeCheckbox, GroupLayout.DEFAULT_SIZE, 479, Short.MAX_VALUE)
+												.addComponent(this.imageModeCheckbox, GroupLayout.DEFAULT_SIZE, 479, Short.MAX_VALUE)
 												.addGroup(gl_decryptPanel.createSequentialGroup()
 														.addComponent(this.decodeInputField, GroupLayout.DEFAULT_SIZE, 351, Short.MAX_VALUE)
 														.addPreferredGap(ComponentPlacement.UNRELATED)
@@ -294,7 +295,7 @@ public class AppWindow {
 								.addComponent(decodeInputBrowseButton, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE)
 								.addComponent(inputLabel_1, GroupLayout.PREFERRED_SIZE, 24, GroupLayout.PREFERRED_SIZE))
 						.addPreferredGap(ComponentPlacement.UNRELATED)
-						.addComponent(imageGroupModeCheckbox)
+						.addComponent(this.imageModeCheckbox)
 						.addPreferredGap(ComponentPlacement.UNRELATED)
 						.addGroup(gl_decryptPanel.createParallelGroup(Alignment.LEADING)
 								.addGroup(gl_decryptPanel.createParallelGroup(Alignment.BASELINE)

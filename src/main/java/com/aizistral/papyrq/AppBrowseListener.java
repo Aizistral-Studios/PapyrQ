@@ -47,11 +47,19 @@ public class AppBrowseListener implements ActionListener {
 		this.parent = parent;
 		this.type = type;
 		this.fileChooser = new JFileChooser();
-
-		this.fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 		this.fileChooser.setFileHidingEnabled(false);
 
-		if (type == Type.ENCODE_OUTPUT) {
+		File currentDir = Paths.get("./").toFile().getCanonicalFile();
+
+		while (!currentDir.isDirectory()) {
+			currentDir = currentDir.getParentFile();
+		}
+
+		this.fileChooser.setCurrentDirectory(currentDir);
+	}
+
+	private void updateSelectionConstraints() {
+		if (this.type == Type.ENCODE_OUTPUT) {
 			this.fileChooser.setFileFilter(new FileFilter() {
 				@Override
 				public String getDescription() {
@@ -63,31 +71,43 @@ public class AppBrowseListener implements ActionListener {
 					return Objects.equals(FilenameUtils.getExtension(file.getPath()).toLowerCase(), "pdf");
 				}
 			});
-		} else if (type == Type.DECODE_INPUT) {
-			this.fileChooser.setFileFilter(new FileFilter() {
-				@Override
-				public String getDescription() {
-					return ".json file";
-				}
+		} else if (this.type == Type.DECODE_INPUT) {
+			boolean images = this.parent.imageModeCheckbox.isSelected();
 
-				@Override
-				public boolean accept(File file) {
-					return Objects.equals(FilenameUtils.getExtension(file.getPath()).toLowerCase(), "json");
-				}
-			});
+			if (images) {
+				this.fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+				this.fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return "Directory";
+					}
+
+					@Override
+					public boolean accept(File file) {
+						return true;
+					}
+				});
+			} else {
+				this.fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				this.fileChooser.setFileFilter(new FileFilter() {
+					@Override
+					public String getDescription() {
+						return ".json file";
+					}
+
+					@Override
+					public boolean accept(File file) {
+						return Objects.equals(FilenameUtils.getExtension(file.getPath()).toLowerCase(), "json");
+					}
+				});
+			}
 		}
-
-		File currentDir = Paths.get("./").toFile().getCanonicalFile();
-
-		while (!currentDir.isDirectory()) {
-			currentDir = currentDir.getParentFile();
-		}
-
-		this.fileChooser.setCurrentDirectory(currentDir);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent event) {
+		this.updateSelectionConstraints();
+
 		int returnState;
 
 		if (this.type == Type.ENCODE_INPUT || this.type == Type.DECODE_INPUT) {

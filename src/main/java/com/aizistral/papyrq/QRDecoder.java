@@ -52,13 +52,17 @@ import com.google.common.primitives.Bytes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
+import com.google.zxing.ChecksumException;
 import com.google.zxing.DecodeHintType;
+import com.google.zxing.FormatException;
 import com.google.zxing.NotFoundException;
 import com.google.zxing.Result;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.multi.qrcode.QRCodeMultiReader;
+import com.google.zxing.qrcode.QRCodeReader;
 
 import lombok.NonNull;
 import lombok.Value;
@@ -67,7 +71,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class QRDecoder {
 	private static final List<String> SUPPORTED_IMAGE_EXTENSIONS = ImmutableList.of(
-			".jpg", ".jpeg", ".png", ".gif", ".webp"
+			"jpg", "jpeg", "png", "gif", "webp", "bmp"
 			);
 
 	public void decode(
@@ -221,35 +225,35 @@ public class QRDecoder {
 
 			Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
 			hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
+			hints.put(DecodeHintType.POSSIBLE_FORMATS, ImmutableList.of(BarcodeFormat.QR_CODE));
 
-			QRCodeMultiReader reader = new QRCodeMultiReader();
-			Result[] results;
+			QRCodeReader reader = new QRCodeReader();
+			Result result;
 
 			try {
-				results = reader.decodeMultiple(bitmap, hints);
-			} catch (NotFoundException ex) {
-				throw new IOException("Failed to find QR codes in: " + imagePath, ex);
+				result = reader.decode(bitmap, hints);
+			} catch (Exception ex) {
+				throw new IOException("Failed to parse QR code from: " + imagePath, ex);
 			}
 
-			if (results.length != 6)
-				throw new IOException(String.format("Invalid number of QR codes in '%s': expected 6, got %s.",
-						imagePath, results.length));
+			//if (results.length > 6)
+			//	throw new IOException(String.format("Invalid number of QR codes in '%s': expected <=6, got %s.",
+			//			imagePath, results.length));
 
-			LOGGER.log("Found %s QR codes in '%s'.", results.length, imagePath);
+			LOGGER.log("Found 1 QR code in '%s'.", imagePath);
 
-			for (int i = 0; i < results.length; i++) {
-				Result result = results[i];
-				String resultText = result.getText();
+			String resultText = result.getText();
 
-				if (StringUtils.isBlank(resultText))
-					throw new IOException(String.format("Invalid text recovered from result %s in image '%s': '%s'",
-							String.valueOf(i), imagePath, resultText));
+			if (StringUtils.isBlank(resultText))
+				throw new IOException(String.format("Invalid text recovered from image '%s': '%s'",
+						imagePath, resultText));
 
-				parsedStrings.add(resultText);
-			}
+			parsedStrings.add(resultText);
 		}
 
-		assert parsedStrings.size() == 6;
+		if (parsedStrings.isEmpty())
+			throw new IOException("Failed to detect any QR codes!");
+
 		return parsedStrings;
 	}
 
