@@ -61,7 +61,8 @@ public class QRDecoder {
 
 		int size = -1;
 		int tailBytes = -1;
-		ParsedChunk[] parsed = null;
+		List<ParsedChunk> parsedChunks = new ArrayList<>();
+		int expectedChunks = -1;
 
 		for (int i = 0; i < strings.size(); i++) {
 			String seg = strings.get(i);
@@ -90,9 +91,7 @@ public class QRDecoder {
 				size = BitUtils.byteArrayToInt(BitUtils.firstNBytes(chunkBytes, 4));
 				chunkBytes = BitUtils.lastNBytes(chunkBytes, 1020);
 				tailBytes = (size + 4) % 1020;
-
-				int expectedChunks = (size + 1019) / 1020;
-				parsed = new ParsedChunk[expectedChunks];
+				expectedChunks = (size + 1019) / 1020;
 			}
 
 			if (i == strings.size() - 1) {
@@ -102,29 +101,38 @@ public class QRDecoder {
 				chunkBytes = BitUtils.firstNBytes(chunkBytes, chunkBytes.length - 4);
 			}
 
-			assert parsed != null;
+			parsedChunks.add(ParsedChunk.of(chunkIndex, chunkBytes, chunkHashMD5));
+		}
+
+		if (expectedChunks <= 0)
+			throw new IOException("Failed to find head chunk! Invalid expected chunk count: " + expectedChunks);
+
+		ParsedChunk[] sortedChunks = new ParsedChunk[expectedChunks];
+
+		for (ParsedChunk chunk : parsedChunks) {
+			int chunkIndex = chunk.getIndex();
+			String chunkMD5 = chunk.getHashMD5();
 
 			try {
-				if (parsed[chunkIndex] != null)
+				if (sortedChunks[chunkIndex] != null)
 					throw new IOException(String.format("Duplicate chunk detected; chunk %s wants to"
 							+ " occupy index %s, which is already occupied by chunk %s!",
-							chunkHashMD5, chunkIndex + 1, parsed[chunkIndex].getHashMD5()));
+							chunkMD5, chunkIndex + 1, sortedChunks[chunkIndex].getHashMD5()));
 
 
-				parsed[chunkIndex] = ParsedChunk.of(chunkBytes, chunkHashMD5);
+				sortedChunks[chunkIndex] = chunk;
 			} catch (ArrayIndexOutOfBoundsException ex) {
 				throw new IOException(String.format("Failed to place chunk %s due to invalid index: %s."
-						+ " Available array size: %s.", chunkHashMD5, chunkIndex + 1, parsed.length));
+						+ " Available array size: %s.", chunkMD5, chunkIndex + 1, sortedChunks.length));
 			}
 		}
 
-		assert parsed != null;
 		byte[] bytes = new byte[0];
 
 		List<Integer> missingIDs = new ArrayList<>();
 
-		for (int i = 0; i < parsed.length; i++) {
-			ParsedChunk chunk = parsed[i];
+		for (int i = 0; i < sortedChunks.length; i++) {
+			ParsedChunk chunk = sortedChunks[i];
 
 			if (chunk == null) {
 				missingIDs.add(Integer.valueOf(i + 1));
@@ -160,6 +168,7 @@ public class QRDecoder {
 
 	@Value(staticConstructor = "of")
 	private class ParsedChunk {
+		private int index;
 		private byte[] contentBytes;
 		private String hashMD5;
 	}
