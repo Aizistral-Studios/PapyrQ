@@ -129,7 +129,7 @@ public class QREncoder {
 		for (int i = 0; i < chunks.size(); i++) {
 			byte[] chunk = chunks.get(i);
 
-			bytes = Bytes.concat(chunk, BitUtils.shortToByteArray(Main.SCHEMA_VERSION));
+			chunk = Bytes.concat(chunk, BitUtils.shortToByteArray(Main.SCHEMA_VERSION));
 			chunk = Bytes.concat(chunk, BitUtils.shortToByteArray((short) i));
 
 			if (chunk.length != 1024)
